@@ -7,6 +7,7 @@ const selector = {
     otpLabel: '//*[@id="otp-step"]/label',
     cambiarCanal: '//button[@id="change-canal"]',
     submit: 'xpath=.//button[@type="submit"]',
+    saludo: "xpath=/html/body/div[2]/div/div/div/div[1]/div[1]/h3",
 };
 
 export class LoginPage {
@@ -15,13 +16,18 @@ export class LoginPage {
     async navigate() {
         await this.page.goto("/");
         await this.page.locator(selector.miCuentaNav).first().click();
+        await this.page.waitForURL(/\/mi-cuenta\/?(?:[?#]|$)/, { waitUntil: "load" });
     }
 
     async login(documento: string, password: string) {
-        await this.page.locator(selector.numeroDocumentoInput).fill(documento);
-        await this.page.locator(selector.continuar).click();
-        this.page.pause();
-        await expect(this.page.locator(selector.otpLabel)).toBeVisible();
+        const documentoInput = this.page.locator(selector.numeroDocumentoInput);
+        const continuar = this.page.locator(selector.continuar);
+
+        await documentoInput.fill(documento);
+        await expect(continuar).toBeEnabled();
+        await expect(documentoInput).toHaveValue(documento);
+        await continuar.click();
+        await this.page.locator(selector.otpLabel).waitFor({ state: "visible", timeout: 30_000 });
         await this.page.locator(selector.cambiarCanal).click();
 
         const passwordInput = this.page.locator('input[type="password"]:visible');
@@ -35,7 +41,8 @@ export class LoginPage {
     }
 
     async expectLoggedIn(nombre: string) {
-        const saludo = this.page.getByRole("heading", { name: /^(?:hola|hi)\b/i });
-        await expect(saludo.filter({ hasText: nombre })).toBeVisible();
+        await this.page.waitForURL(/\/mi-cuenta\/orders\/?(?:[?#]|$)/, { waitUntil: "domcontentloaded" });
+        const saludo = this.page.locator(selector.saludo).filter({ hasText: /^(?:hola|hi)\b/i });
+        await expect(saludo.filter({ hasText: nombre })).toBeVisible({ timeout: 15_000 });
     }
 }

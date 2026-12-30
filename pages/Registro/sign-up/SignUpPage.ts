@@ -26,7 +26,7 @@ export class SignUpPage {
 
     async navigate() {
         await this.page.goto("/");
-        await this.page.locator(selector.miCuentaNav).click();
+        await this.page.locator(selector.miCuentaNav).first().click();
         await this.page.locator(selector.registerLink).click();
         await expect(this.page.getByRole("heading", { name: "Crea tu cuenta" })).toBeVisible();
     }
