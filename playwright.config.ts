@@ -14,7 +14,7 @@ export default defineConfig({
     retries: 0,
     workers: 1,
     use: {
-        baseURL: "https://demo.realworld.show",
+        baseURL: "https://www.bon-bonite.com",
         actionTimeout: 15000,
         navigationTimeout: 30000,
         ignoreHTTPSErrors: true,
@@ -27,16 +27,15 @@ export default defineConfig({
     projects: [
         {
             name: "Sign Up",
-            testMatch: "**/createUser.spec.ts",
+            testMatch: "**/register.spec.ts",
         },
         {
             name: "Login",
-            testMatch: "**/loginUser.spec.ts",
-            dependencies: ["Sign Up"],
+            testMatch: "**/login.spec.ts",
         },
         {
             name: "Chrome",
-            testIgnore: ["**/createUser.spec.ts", "**/loginUser.spec.ts"],
+            testIgnore: ["**/register.spec.ts", "**/login.spec.ts"],
             dependencies: ["Login"],
         },
     ],
